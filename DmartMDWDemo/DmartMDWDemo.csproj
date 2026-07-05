@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <!-- AOT is OFF: Dmart.SqlAdapter rehydrates JSONB columns via
+             reflection-based System.Text.Json. Re-enabling AOT requires
+             pinning a source-gen JsonSerializerContext for every Dmart* DTO
+             plus Dictionary<string, object?> — significantly more code. -->
+        <PublishAot>false</PublishAot>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.6" />
+        <!-- JWT bearer validation mirrors csdmart's Auth/JwtBearerSetup.cs:
+             HS256, ValidateIssuer/Audience/Lifetime, zero clock skew. -->
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.6" />
+        <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.1.7" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="Dmart.SqlAdapter/Dmart.SqlAdapter.csproj" />
+    </ItemGroup>
+
+    <!-- The web SDK's default Compile glob would otherwise pull the
+         SDK's .cs files into this assembly AS WELL AS the referenced
+         Dmart.SqlAdapter.dll, producing CS0436 type-conflict warnings
+         and CS0579 duplicate-attribute errors from the SDK's obj/
+         folder. Same exclusion pattern dmart.csproj uses for its
+         sibling SDK projects. -->
+    <ItemGroup>
+        <Compile Remove="Dmart.SqlAdapter/**" />
+        <Content Remove="Dmart.SqlAdapter/**" />
+        <None Remove="Dmart.SqlAdapter/**" />
+    </ItemGroup>
+
+</Project>

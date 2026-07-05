@@ -1,0 +1,60 @@
+<!-- Standalone drop-in module: lives in the dmart repo for development but is
+     intentionally excluded from the main dmart.csproj build (see the
+     <Compile Remove="Dmart.SqlAdapter/**" /> block in dmart.csproj). It never
+     ships in the AOT release binary.
+
+     Consumers come in two flavors:
+       1. ProjectReference — add this csproj to your own .sln.
+       2. File copy — copy the Dmart.SqlAdapter/ folder into your own ASP.NET
+          project, add a <ProjectReference> or include the files directly via
+          <Compile Include="Dmart.SqlAdapter/**/*.cs" />.
+
+     TreatAsLocalProperty="PublishAot;StripSymbols" lets PublishAot=false here
+     win even when a consumer publishes their host with PublishAot=true (same
+     trick Dmart.Models and dmart.Client use). -->
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="PublishAot;StripSymbols">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <PublishAot>false</PublishAot>
+    <StripSymbols>false</StripSymbols>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Dmart.SqlAdapter</RootNamespace>
+    <AssemblyName>Dmart.SqlAdapter</AssemblyName>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Same CA2000 false-positive class as dmart.csproj — Npgsql commands &
+         data readers are passed to using-blocks that own disposal; the
+         analyzer can't see the transfer. -->
+    <NoWarn>$(NoWarn);CA2000</NoWarn>
+
+    <!-- NuGet metadata: this is a development-time SDK, not a shipped artifact
+         in the dmart binary. Mark IsPackable=false so a stray `dotnet pack` at
+         the repo root never produces a Dmart.SqlAdapter nupkg unless the
+         consumer explicitly publishes from this folder. -->
+    <IsPackable>false</IsPackable>
+    <Description>Direct PostgreSQL access to a dmart database, mirroring the Python SqlAdapter surface. Drop into any ASP.NET project that needs to read/write dmart-managed data without going through the dmart HTTP API.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.0.2" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <!-- net10 ships System.Text.Json in the BCL; net8 doesn't bundle the
+         latest source-gen niceties — pin a recent version explicitly. -->
+    <PackageReference Include="System.Text.Json" Version="9.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" />
+    <!-- The sample/ folder is illustrative documentation, not part of the
+         library. Strip it out of the default <Compile> glob so a top-level
+         Program.cs there doesn't try to compile into Dmart.SqlAdapter.dll. -->
+    <Compile Remove="sample/**" />
+    <Content Remove="sample/**" />
+    <None Include="sample/**" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,22 @@
+@DmartMDWDemo_HostAddress = http://localhost:5240
+@token = paste-a-dmart-jwt-here
+
+### List spaces visible to the caller
+GET {{DmartMDWDemo_HostAddress}}/dmart/spaces
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Caller's own user metadata
+GET {{DmartMDWDemo_HostAddress}}/dmart/me
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Every subscription/plans row tied to the caller's msisdn
+GET {{DmartMDWDemo_HostAddress}}/dmart/me/plans
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### Caller's active subscription (plan_status = ACTIVE)
+GET {{DmartMDWDemo_HostAddress}}/dmart/me/subscription
+Authorization: Bearer {{token}}
+Accept: application/json

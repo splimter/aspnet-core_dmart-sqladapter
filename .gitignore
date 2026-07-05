@@ -1,0 +1,29 @@
+# Build output
+bin/
+obj/
+publish/
+
+# .NET
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local-only configuration overlays (e.g. real secrets). The committed
+# appsettings.json + appsettings.Development.json keep placeholder values.
+appsettings.*.Local.json
+appsettings.Local.json
